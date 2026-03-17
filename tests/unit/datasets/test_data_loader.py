@@ -40,7 +40,14 @@ class TestSignLanguageDataset:
                 "hello": 0,
                 "thank_you": 1,
                 "goodbye": 2
-            }
+            },
+            "instances": [
+                {"video_id": "video_0", "gloss": "hello"},
+                {"video_id": "video_1", "gloss": "hello"},
+                {"video_id": "video_2", "gloss": "thank_you"},
+                {"video_id": "video_3", "gloss": "thank_you"},
+                {"video_id": "video_4", "gloss": "goodbye"}
+            ]
         }
         
         with open(data_dir / "metadata.json", "w") as f:

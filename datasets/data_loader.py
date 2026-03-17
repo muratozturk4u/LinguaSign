@@ -5,12 +5,15 @@
 import os
 import json
 import pickle
+import logging
 import numpy as np
 import torch
 from torch.utils.data import Dataset, DataLoader
 from pathlib import Path
 import random
 import cv2
+
+logger = logging.getLogger(__name__)
 
 class SignLanguageDataset(Dataset):
     """
@@ -57,23 +60,29 @@ class SignLanguageDataset(Dataset):
         self.gloss_to_index = self.metadata['gloss_to_index']
         self.num_classes = len(self.gloss_to_index)
         
+        # Load the actual data
+        self.landmarks_dir = os.path.join(data_dir, 'landmarks')
+        if not os.path.exists(self.landmarks_dir):
+            raise FileNotFoundError(f"Landmarks directory not found at {self.landmarks_dir}")
+
         # Load split information
         splits_dir = os.path.join(data_dir, 'splits')
         if not os.path.exists(splits_dir):
             # If splits directory doesn't exist, create splits
             self._create_splits()
-        
+
         split_file = os.path.join(splits_dir, f"{split}.json")
         if not os.path.exists(split_file):
             raise FileNotFoundError(f"Split file not found at {split_file}")
-        
+
         with open(split_file, 'r') as f:
             self.samples = json.load(f)
-        
-        # Load the actual data
-        self.landmarks_dir = os.path.join(data_dir, 'landmarks')
-        if not os.path.exists(self.landmarks_dir):
-            raise FileNotFoundError(f"Landmarks directory not found at {self.landmarks_dir}")
+
+        # Build video_id to gloss lookup for efficient label retrieval
+        self.video_to_gloss = {}
+        if 'instances' in self.metadata:
+            for item in self.metadata['instances']:
+                self.video_to_gloss[item['video_id']] = item['gloss']
     
     def _create_splits(self, train_ratio=0.8, val_ratio=0.1, test_ratio=0.1):
         """
@@ -143,23 +152,16 @@ class SignLanguageDataset(Dataset):
         
         # Extract the video ID and gloss from the file name
         video_id = os.path.splitext(file_name)[0]
-        
-        # Find the gloss for this video
-        gloss = None
-        for g, idx in self.gloss_to_index.items():
-            # Check if this gloss has this video
-            for item in self.metadata['instances']:
-                if item['video_id'] == video_id and item['gloss'] == g:
-                    gloss = g
-                    break
-            if gloss:
-                break
-        
+
+        # Look up the gloss for this video
+        gloss = self.video_to_gloss.get(video_id)
+
         if gloss is None:
-            # If gloss is not found, use a dummy label
+            logger.warning(f"No gloss mapping found for video '{video_id}', assigning label 0")
             label = 0
+        elif gloss not in self.gloss_to_index:
+            raise ValueError(f"Gloss '{gloss}' for video '{video_id}' not found in gloss_to_index mapping")
         else:
-            # Convert gloss to label index
             label = self.gloss_to_index[gloss]
         
         # Process the landmarks

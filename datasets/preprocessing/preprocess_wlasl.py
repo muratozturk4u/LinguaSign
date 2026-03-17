@@ -164,13 +164,27 @@ def process_wlasl_dataset(input_dir, output_dir, json_file=None, subset_size=Non
                 processed_count += 1
     
     print(f"Processed {processed_count} out of {total_videos} videos")
-    
+
+    # Build instances list mapping video_id to gloss for data loading
+    instances = []
+    for item in data:
+        gloss = item['gloss']
+        for instance in item['instances']:
+            video_id = instance['video_id']
+            landmark_path = os.path.join(output_dir, 'landmarks', f"{video_id}.pkl")
+            if os.path.exists(landmark_path):
+                instances.append({
+                    'video_id': video_id,
+                    'gloss': gloss
+                })
+
     # Create the metadata file
     metadata = {
         'num_classes': len(data),
         'processed_videos': processed_count,
         'total_videos': total_videos,
-        'gloss_to_index': gloss_to_index
+        'gloss_to_index': gloss_to_index,
+        'instances': instances
     }
     
     with open(os.path.join(output_dir, 'metadata.json'), 'w') as f:
