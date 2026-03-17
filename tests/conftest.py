@@ -49,7 +49,7 @@ def sample_batch(random_seed):
     """Generate a sample batch for model testing."""
     batch_size = 4
     seq_len = 20
-    input_dim = 258  # (21 landmarks * 3 coords * 2 hands) + (25 landmarks * 3 coords for pose)
+    input_dim = 201  # (21 landmarks * 3 coords * 2 hands) + (25 landmarks * 3 coords for pose)
     
     features = torch.randn(batch_size, seq_len, input_dim)
     labels = torch.randint(0, 10, (batch_size,))
@@ -89,7 +89,7 @@ def mock_model_checkpoint(tmp_path, random_seed):
     # Create a simple checkpoint structure
     checkpoint = {
         "model_args": {
-            "input_dim": 258,
+            "input_dim": 201,
             "num_classes": 10,
             "hidden_dim": 128,
             "lstm_hidden_size": 256,
@@ -98,7 +98,7 @@ def mock_model_checkpoint(tmp_path, random_seed):
             "bidirectional": True
         },
         "state_dict": {
-            "layer1.weight": torch.randn(128, 258),
+            "layer1.weight": torch.randn(128, 201),
             "layer1.bias": torch.randn(128),
             "layer2.weight": torch.randn(256, 128),
             "layer2.bias": torch.randn(256),
