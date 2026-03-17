@@ -56,13 +56,13 @@ class TransformerModel(nn.Module):
     
     This model uses a transformer encoder to process sequences of features.
     """
-    def __init__(self, 
-                 input_dim=258,  # (21 landmarks * 3 coords * 2 hands) + (25 landmarks * 3 coords for pose)
-                 d_model=256, 
-                 nhead=8, 
-                 num_encoder_layers=4, 
-                 dim_feedforward=2048, 
-                 dropout=0.1, 
+    def __init__(self,
+                 input_dim=201,  # (21 landmarks * 3 coords * 2 hands) + (25 landmarks * 3 coords for pose)
+                 d_model=256,
+                 nhead=8,
+                 num_encoder_layers=4,
+                 dim_feedforward=2048,
+                 dropout=0.1,
                  num_classes=100,
                  max_seq_length=100):
         """
@@ -194,14 +194,14 @@ class TransformerEncoderDecoderModel(nn.Module):
     This model uses a transformer encoder-decoder architecture to translate
     sign language to text.
     """
-    def __init__(self, 
-                 input_dim=258,  # (21 landmarks * 3 coords * 2 hands) + (25 landmarks * 3 coords for pose)
-                 d_model=256, 
-                 nhead=8, 
-                 num_encoder_layers=4, 
+    def __init__(self,
+                 input_dim=201,  # (21 landmarks * 3 coords * 2 hands) + (25 landmarks * 3 coords for pose)
+                 d_model=256,
+                 nhead=8,
+                 num_encoder_layers=4,
                  num_decoder_layers=4,
-                 dim_feedforward=2048, 
-                 dropout=0.1, 
+                 dim_feedforward=2048,
+                 dropout=0.1,
                  vocab_size=5000,
                  max_seq_length=100):
         """
@@ -390,7 +390,7 @@ if __name__ == "__main__":
     # Test TransformerModel
     batch_size = 10
     seq_len = 30
-    input_dim = 258
+    input_dim = 201
     num_classes = 100
     
     # Create a random input tensor

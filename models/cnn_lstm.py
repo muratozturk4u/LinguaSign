@@ -250,8 +250,8 @@ class LandmarkCNNLSTM(nn.Module):
     
     This model takes preprocessed landmarks as input instead of raw images.
     """
-    def __init__(self, 
-                 input_dim=258,  # (21 landmarks * 3 coords * 2 hands) + (25 landmarks * 3 coords for pose)
+    def __init__(self,
+                 input_dim=201,  # (21 landmarks * 3 coords * 2 hands) + (25 landmarks * 3 coords for pose)
                  num_classes=100, 
                  hidden_dim=256, 
                  lstm_hidden_size=512, 
@@ -419,7 +419,7 @@ if __name__ == "__main__":
     print(f"Output shape: {output.shape}")
     
     # Test LandmarkCNNLSTM model
-    input_dim = 258  # (21 landmarks * 3 coords * 2 hands) + (25 landmarks * 3 coords for pose)
+    input_dim = 201  # (21 landmarks * 3 coords * 2 hands) + (25 landmarks * 3 coords for pose)
     
     # Create a random input tensor
     x = torch.randn(batch_size, seq_len, input_dim)

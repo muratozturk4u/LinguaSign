@@ -102,7 +102,7 @@ class TestLandmarkCNNLSTM:
     
     def test_model_initialization(self):
         """Test that the model initializes correctly with default parameters."""
-        input_dim = 258  # (21 landmarks * 3 coords * 2 hands) + (25 landmarks * 3 coords for pose)
+        input_dim = 201  # (21 landmarks * 3 coords * 2 hands) + (25 landmarks * 3 coords for pose)
         model = LandmarkCNNLSTM(input_dim=input_dim, num_classes=10)
         
         # Check model properties
@@ -115,7 +115,7 @@ class TestLandmarkCNNLSTM:
     def test_forward_pass(self):
         """Test the forward pass of the model."""
         # Create a model
-        input_dim = 258
+        input_dim = 201
         model = LandmarkCNNLSTM(input_dim=input_dim, num_classes=10)
         
         # Create a random input tensor
@@ -136,7 +136,7 @@ class TestLandmarkCNNLSTM:
     def test_variable_sequence_length(self):
         """Test the model with variable sequence lengths."""
         # Create a model
-        input_dim = 258
+        input_dim = 201
         model = LandmarkCNNLSTM(input_dim=input_dim, num_classes=10)
         
         # Create a random input tensor
