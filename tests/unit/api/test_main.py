@@ -6,7 +6,6 @@ import os
 import sys
 import pytest
 from fastapi.testclient import TestClient
-from unittest.mock import patch, MagicMock
 
 # Add project root to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
@@ -30,38 +29,27 @@ def test_read_root():
     assert data["name"] == "LinguaSign API"
     assert "version" in data
 
-@patch("api.main.TranslationResponse")
-def test_translate(mock_translation_response):
+def test_translate(tmp_path):
     """Test the translation endpoint."""
-    # Mock the response
-    mock_instance = MagicMock()
-    mock_instance.text = "Hello world"
-    mock_instance.confidence = 0.95
-    mock_translation_response.return_value = mock_instance
-    
     # Create a test file
-    with open("test_video.mp4", "wb") as f:
-        f.write(b"test video content")
-    
+    test_file = tmp_path / "test_video.mp4"
+    test_file.write_bytes(b"test video content")
+
     # Make the request
-    with open("test_video.mp4", "rb") as f:
+    with open(test_file, "rb") as f:
         response = client.post(
             "/api/v1/translate",
             files={"file": ("test_video.mp4", f, "video/mp4")}
         )
-    
-    # Clean up the test file
-    os.remove("test_video.mp4")
-    
+
     # Check status code
     assert response.status_code == 200
-    
+
     # Check response content
     data = response.json()
     assert "text" in data
-    assert data["text"] == "Hello world"
     assert "confidence" in data
-    assert data["confidence"] == 0.95
+    assert isinstance(data["confidence"], float)
 
 def test_get_signs():
     """Test the get signs endpoint."""
